@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Flag practice</title>
+<meta name="claude:search" content="A typed flag quiz covering 197 countries. One large flag shows at a time, you type the country, and only your first answer counts. A wrong answer shows both flags side by side. Has quick rounds, a look-alikes round, a round of flags you missed, and a full run you can pause. Similar to a Sporcle or JetPunk flag quiz.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#dededb,#1b1b1c);--ink:light-dark(#141414,#f3f3f1);--soft:light-dark(#4b4b49,#b5b5b1);--panel:light-dark(#fff,#2a2a2c);--line:light-dark(#0003,#fff3);--hot:light-dark(#c93400,#ff7440);--onhot:light-dark(#fff,#1b1b1c);--ok:light-dark(#0b6b35,#63d391)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Overpass,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1080px;margin:auto;padding:18px 16px 48px}
+h1{font-size:clamp(32px,7vw,48px);line-height:1.05;font-weight:800;margin:0}
+h2{font-size:22px;line-height:1.2;font-weight:800;margin:32px 0 10px}
+p{margin:0;max-width:65ch}.soft{color:var(--soft)}
+button{font:600 17px/1.2 Overpass,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:48px;padding:10px 16px;cursor:pointer;touch-action:manipulation}
+button.go{background:var(--hot);color:var(--onhot);border-color:transparent}
+button.plain{background:none;border-color:transparent;text-decoration:underline;text-underline-offset:3px;padding-inline:6px}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.f{display:block;aspect-ratio:var(--r);width:min(100%,calc(var(--h)*var(--r)));outline:1px solid var(--line);outline-offset:-1px}
+.f.np{outline:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<main id="home">
+<style>
+#modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:20px 0 8px}
+#modes button{display:grid;gap:3px;align-content:start;text-align:left;padding:14px 16px}
+#modes b{font-weight:800;font-size:20px}#modes span{font-weight:400;font-size:15px;line-height:1.35}
+#resume{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:18px;text-align:left}
+#meter{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin:8px 0 16px}#meter i{display:block;height:100%;background:var(--ok)}
+#wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:12px 8px;--h:42px}
+#wall button{all:unset;box-sizing:border-box;display:grid;place-items:center;height:48px;cursor:pointer;position:relative}
+#wall button:focus-visible{outline:3px solid var(--hot)}
+#wall .bad::after{content:"";position:absolute;right:0;top:0;width:12px;height:12px;border-radius:50%;background:var(--hot);border:2px solid var(--bg)}
+label.chk{display:inline-flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}label.chk input{width:22px;height:22px;accent-color:var(--hot)}
+.mix{display:grid;gap:14px;--h:44px}.mix>div{display:grid;grid-template-columns:80px 80px 1fr;gap:10px;align-items:center;font-size:16px}
+</style>
+<h1>Flag practice</h1>
+<button id="resume" class="go" hidden></button>
+<div id="modes">
+<button id="m10" class="go"><b>Quick 10</b><span>Leans toward flags you've missed or haven't seen here yet</span></button>
+<button id="mlook"><b>Look-alikes</b><span>12 flags drawn from sets that are easy to mix up</span></button>
+<button id="mbad"><b>Tricky ones</b><span id="badtxt"></span></button>
+<button id="mall"><b>All 197</b><span id="alltxt">Stop any time and pick up where you left off</span></button>
+</div>
+<div class="row"><label class="chk"><input type="checkbox" id="clock"> Show a clock</label><button class="plain" id="tolook">Study look-alikes side by side</button></div>
+<h2 id="score"></h2>
+<div id="meter"><i></i></div>
+<div id="wall"></div>
+<div id="mixes"></div>
+<div class="row" style="margin-top:32px"><button class="plain" id="move" aria-expanded="false">Move my record</button><button class="plain" id="reset">Clear my record</button></div>
+<div id="mover" hidden>
+<style>#mover{border-top:1px solid var(--line);margin-top:8px;padding-top:14px;display:grid;gap:12px;justify-items:start}#mover textarea{width:100%;height:84px;font:16px/1.4 ui-monospace,monospace;color:var(--ink);background:var(--panel);border:2px solid var(--ink);border-radius:8px;padding:10px}#mover label{font-weight:600}</style>
+<p>To take your record to another address or phone, copy it here, then open the page there and paste it.</p>
+<button id="copyrec">Copy my record</button>
+<label for="paste">Paste a record</label>
+<textarea id="paste" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Starts with FLAGS1:"></textarea>
+<button id="loadrec">Load this record</button>
+<p id="movemsg" role="status" style="font-weight:600"></p>
+</div>
+<p class="soft" style="font-size:15px;margin-top:12px">197 = 193 UN members plus Kosovo, Palestine, Taiwan and Vatican City. Afghanistan uses the black, red and green flag still flown at the UN. Your record stays in this browser.</p>
+</main>
+
+<main id="play" hidden>
+<style>
+#play{padding-top:8px;max-width:760px}
+#top{display:flex;gap:14px;align-items:baseline;min-height:28px;padding-top:4px;font-weight:600;font-size:16px;line-height:1.3;font-variant-numeric:tabular-nums}#count,#tick{flex:none}
+#stage{--h:min(36svh,340px);display:grid;place-items:center;min-height:var(--h);margin:0 0 12px;overflow:hidden;cursor:zoom-in}
+#stage.z{cursor:zoom-out}#stage .f{transition:transform .15s}
+#form{display:flex;gap:8px}
+#a{flex:1;font:600 20px/1.2 Overpass,system-ui,sans-serif;color:var(--ink);background:var(--panel);border:2px solid var(--ink);border-radius:8px;padding:10px 14px;height:48px;width:100%}#send{min-width:84px}
+#msg{flex:1}#msg.ok{color:var(--ok)}#why{font-size:16px;line-height:1.4;margin-bottom:10px}
+@media (pointer:coarse) and (max-width:600px){#stage{--h:204px}#cmp{--h:130px}}
+#cmp{--h:min(24svh,210px)}#cmp .two{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}
+#cmp figure{margin:0}#cmp figcaption{padding-top:6px;font-weight:800;line-height:1.2}#cmp small{display:block;font-weight:400;font-size:15px}
+#cmp{margin:4px 0 8px}
+</style>
+<form id="form" autocomplete="off"><input id="a" type="text" aria-label="Country name" placeholder="Type the country" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="go"><button class="go" id="send">Skip</button></form>
+<div id="top"><span id="msg" role="status"></span><span id="tick"></span><span id="count"></span></div>
+<div id="stage"></div>
+<div id="cmp" hidden></div>
+<p id="why"></p>
+<button class="plain" id="quit">Home</button>
+</main>
+
+<main id="done" hidden>
+<h1 id="dh"></h1><p id="dp" style="margin-top:8px"></p>
+<div class="row" style="margin-top:18px"><button class="go" id="again">Go again</button><button id="retry">Repeat the misses</button><button id="dhome">Home</button></div>
+<div id="dl"></div>
+</main>
+
+<main id="look" hidden>
+<style>
+.set{border-top:1px solid var(--line);padding:18px 0}.set .fl{display:flex;flex-wrap:wrap;gap:14px 18px;--h:84px;margin-bottom:10px}
+.set figure{margin:0;width:min(168px,calc(50% - 9px))}.set figcaption{font-weight:600;font-size:15px;padding-top:4px}
+</style>
+<button class="plain" id="lhome">Home</button><h1 style="margin-bottom:18px">Look-alikes</h1><div id="sets"></div>
+</main>
+
+<dialog id="card"><style>
+#card{border:0;border-radius:12px;background:var(--bg);color:var(--ink);width:min(640px,calc(100vw - 32px));padding:18px;--h:50svh}#card::backdrop{background:#000a}#card .f{margin:auto}#card h2{margin:14px 0 4px}#card p{margin-bottom:12px}
+</style><div id="cb"></div><button id="cx">Close</button></dialog>
+
+<script src="flags.js"></script>
+<script>
+{
+// code | name shown | other accepted answers
+const DATA=`af|Afghanistan
+al|Albania
+dz|Algeria
+ad|Andorra
+ao|Angola
+ag|Antigua and Barbuda|Antigua
+ar|Argentina
+am|Armenia
+au|Australia
+at|Austria
+az|Azerbaijan
+bs|Bahamas
+bh|Bahrain
+bd|Bangladesh
+bb|Barbados
+by|Belarus
+be|Belgium
+bz|Belize
+bj|Benin
+bt|Bhutan
+bo|Bolivia
+ba|Bosnia and Herzegovina|Bosnia,BiH
+bw|Botswana
+br|Brazil|Brasil
+bn|Brunei
+bg|Bulgaria
+bf|Burkina Faso|Burkina
+bi|Burundi
+kh|Cambodia
+cm|Cameroon
+ca|Canada
+cv|Cape Verde|Cabo Verde
+cf|Central African Republic|CAR
+td|Chad
+cl|Chile
+cn|China
+co|Colombia
+km|Comoros
+cd|DR Congo|Democratic Republic of the Congo,DRC,Congo DR,Congo Kinshasa,Democratic Republic of Congo
+cg|Republic of the Congo|Congo Republic,Congo Brazzaville,Republic of Congo
+cr|Costa Rica
+hr|Croatia
+cu|Cuba
+cy|Cyprus
+cz|Czechia|Czech Republic
+dk|Denmark
+dj|Djibouti
+dm|Dominica
+do|Dominican Republic
+ec|Ecuador
+eg|Egypt
+sv|El Salvador|Salvador
+gq|Equatorial Guinea
+er|Eritrea
+ee|Estonia
+sz|Eswatini|Swaziland
+et|Ethiopia
+fj|Fiji
+fi|Finland
+fr|France
+ga|Gabon
+gm|Gambia
+ge|Georgia
+de|Germany
+gh|Ghana
+gr|Greece
+gd|Grenada
+gt|Guatemala
+gn|Guinea|Guinea Conakry
+gw|Guinea-Bissau
+gy|Guyana
+ht|Haiti
+hn|Honduras
+hu|Hungary
+is|Iceland
+in|India
+id|Indonesia
+ir|Iran
+iq|Iraq
+ie|Ireland|Republic of Ireland
+il|Israel
+it|Italy
+ci|Ivory Coast|Côte d'Ivoire
+jm|Jamaica
+jp|Japan
+jo|Jordan
+kz|Kazakhstan
+ke|Kenya
+ki|Kiribati
+xk|Kosovo
+kw|Kuwait
+kg|Kyrgyzstan
+la|Laos
+lv|Latvia
+lb|Lebanon
+ls|Lesotho
+lr|Liberia
+ly|Libya
+li|Liechtenstein
+lt|Lithuania
+lu|Luxembourg
+mg|Madagascar
+mw|Malawi
+my|Malaysia
+mv|Maldives
+ml|Mali
+mt|Malta
+mh|Marshall Islands
+mr|Mauritania
+mu|Mauritius
+mx|Mexico
+fm|Micronesia|Federated States of Micronesia,FSM
+md|Moldova
+mc|Monaco
+mn|Mongolia
+me|Montenegro
+ma|Morocco
+mz|Mozambique
+mm|Myanmar|Burma
+na|Namibia
+nr|Nauru
+np|Nepal
+nl|Netherlands|Holland
+nz|New Zealand|NZ
+ni|Nicaragua
+ne|Niger
+ng|Nigeria
+kp|North Korea|DPRK
+mk|North Macedonia|Macedonia
+no|Norway
+om|Oman
+pk|Pakistan
+pw|Palau
+ps|Palestine
+pa|Panama
+pg|Papua New Guinea|PNG
+py|Paraguay
+pe|Peru
+ph|Philippines
+pl|Poland
+pt|Portugal
+qa|Qatar
+ro|Romania
+ru|Russia
+rw|Rwanda
+kn|Saint Kitts and Nevis|Saint Kitts
+lc|Saint Lucia
+vc|Saint Vincent and the Grenadines|Saint Vincent
+ws|Samoa
+sm|San Marino
+st|São Tomé and Príncipe|São Tomé
+sa|Saudi Arabia|KSA
+sn|Senegal
+rs|Serbia
+sc|Seychelles
+sl|Sierra Leone
+sg|Singapore
+sk|Slovakia
+si|Slovenia
+sb|Solomon Islands
+so|Somalia
+za|South Africa
+kr|South Korea|Republic of Korea
+ss|South Sudan
+es|Spain
+lk|Sri Lanka
+sd|Sudan
+sr|Suriname
+se|Sweden
+ch|Switzerland
+sy|Syria
+tw|Taiwan
+tj|Tajikistan
+tz|Tanzania
+th|Thailand
+tl|Timor-Leste|East Timor
+tg|Togo
+to|Tonga
+tt|Trinidad and Tobago|Trinidad
+tn|Tunisia
+tr|Türkiye|Turkey
+tm|Turkmenistan
+tv|Tuvalu
+ug|Uganda
+ua|Ukraine
+ae|United Arab Emirates|UAE,Emirates
+gb|United Kingdom|UK,Great Britain,Britain
+us|United States|USA,US,United States of America,America
+uy|Uruguay
+uz|Uzbekistan
+vu|Vanuatu
+va|Vatican City|Vatican,Holy See
+ve|Venezuela
+vn|Vietnam
+ye|Yemen
+zm|Zambia
+zw|Zimbabwe`.split('\n').map(l=>l.split('|'));
+
+// Sets that are easy to mix up, with what separates them
+const SETS=[
+['sk si rs ru','Russia is plain white, blue, red. Slovakia is white, blue, red with a large red shield and white double cross. Slovenia is white, blue, red with a small blue shield, set high, showing a white mountain. Serbia puts red on top (red, blue, white) with a crowned eagle.'],
+['td ro md ad','All blue, yellow, red. Chad and Romania are near twins: Chad\'s blue is darker, closer to navy. Moldova adds an eagle holding a shield. Andorra adds a shield with no eagle.'],
+['id mc pl','Indonesia and Monaco are both red over white. Indonesia is longer (2:3) and Monaco is squarer (4:5). Poland is the other way up, white over red.'],
+['ie ci','Mirror images. Ireland starts with green on the left; Ivory Coast starts with orange.'],
+['in ne','Same orange, white and green. India has a blue spoked wheel; Niger has a solid orange disc and is nearly square.'],
+['nl lu py hr','All red, white, blue. Luxembourg\'s blue is much lighter than the Netherlands\' and its flag is longer. Paraguay has a small round emblem. Croatia has a red and white checkerboard shield.'],
+['ml gn sn cm','Mali is green, yellow, red. Guinea is the reverse. Senegal is Mali with a green star. Cameroon is green, red, yellow with a yellow star.'],
+['au nz fj tv','Australia has white stars, one large one under the Union Jack. New Zealand has four red stars. Fiji is light blue with a shield. Tuvalu is light blue with nine yellow stars.'],
+['hn sv ni','Honduras has five stars. El Salvador and Nicaragua both have a triangle emblem: El Salvador\'s sits inside a green wreath, Nicaragua\'s has only a ring of lettering.'],
+['co ec ve','Colombia is plain with a double-height yellow stripe. Ecuador is Colombia with a coat of arms. Venezuela has three equal stripes and an arc of white stars.'],
+['no is dk','Norway is red with a blue cross edged in white. Iceland is blue with a red cross edged in white. Denmark is red with a plain white cross.'],
+['ye eg iq sy','Yemen is plain red, white, black. Egypt adds a gold eagle. Iraq adds green script. Syria is green, white, black with three red stars.'],
+['ps jo sd kw ae','Palestine and Jordan match (black, white, green, red triangle), but Jordan has a white star. Sudan is red, white, black with a green triangle. Kuwait has a black wedge with its point cut off. The UAE has a straight red bar.'],
+['qa bh','Qatar is maroon, very long, with nine white points. Bahrain is bright red with five.'],
+['gh bo et lt mm','Ghana and Bolivia are red, yellow, green: Ghana has a black star, Bolivia a coat of arms. Ethiopia is green, yellow, red with a blue disc. Lithuania is plain yellow, green, red. Myanmar has Lithuania\'s order with a big white star.'],
+['hu bg ir tj','Hungary is red, white, green. Bulgaria is white, green, red. Iran is green, white, red with a red emblem. Tajikistan has Hungary\'s order with a gold crown.'],
+['it mx','Same stripes. Mexico has an eagle in the middle and is longer.'],
+['us lr my','The US has 50 stars. Liberia has one star. Malaysia has a yellow crescent and star.'],
+['lv at','Latvia is dark maroon with a thin white stripe. Austria is brighter red with three equal stripes.'],
+['tr tn','Türkiye\'s white crescent sits straight on the red. Tunisia\'s crescent is red, inside a white disc.'],
+['jp bd pw','Japan is a red disc on white. Bangladesh is a red disc on green, left of center. Palau is a yellow disc on light blue, left of center.'],
+['be de','Same three colors. Belgium is vertical (black, yellow, red). Germany is horizontal (black, red, gold).'],
+['sl ga ls','Sierra Leone is green, white, blue. Gabon is green, yellow, blue. Lesotho is blue, white, green with a black hat.'],
+['tz na kn cg cd','Diagonals. Tanzania\'s band is black with no emblem. Namibia\'s is red with a yellow sun in the corner. Saint Kitts and Nevis has two white stars. The Republic of the Congo is green, yellow, red with nothing on it. DR Congo is sky blue with one yellow star.'],
+['ws tw','Both red with a blue corner. Samoa has five white stars. Taiwan has a white sun.'],
+['ke ss mw gm','Kenya has a shield and spears. South Sudan has Kenya\'s stripes plus a blue triangle and yellow star. Malawi has a rising sun in the black stripe. The Gambia is red, blue, green.'],
+['so fm','Light blue with white stars. Somalia has one; Micronesia has four.'],
+['gw bj mg','One vertical bar and two stripes. Guinea-Bissau\'s bar is red with a black star. Benin\'s is green, with yellow over red. Madagascar\'s is white, with red over green.'],
+['cr th kp','Costa Rica is blue outside, red in the middle. Thailand is red outside, blue in the middle. North Korea has a red star in a white disc.'],
+['vn cn ma','Vietnam has one yellow star. China has one large and four small. Morocco has a green outline star.'],
+['uy gr','Uruguay has a sun in the corner. Greece has a white cross.']
+].map(([c,t])=>({c:c.split(' '),t}));
+
+const $=i=>document.getElementById(i),KEY='flagpractice1';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\bst\b\.?/g,'saint').replace(/\b(the|and)\b|&/g,'').replace(/[^a-z]/g,'');
+const NAME={},ALIAS=new Map();
+for(const [c,n,o] of DATA){NAME[c]=n;for(const x of [n,...(o?o.split(','):[])])ALIAS.set(norm(x),c)}
+const CODES=DATA.map(d=>d[0]),KEYS=[...ALIAS.keys()];
+const WHICH={congo:'Which Congo? DR Congo or Republic of the Congo',korea:'North or South Korea?'};
+
+let S={r:{},round:null,best:null,clock:false};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+
+const urls={};
+const url=c=>urls[c]||(urls[c]=URL.createObjectURL(new Blob([FLAGS[c][1]],{type:'image/svg+xml'})));
+const flag=(c,alt='')=>`<img class="f ${c}" style="--r:${FLAGS[c][0]}" src="${url(c)}" alt="${esc(alt)}" decoding="async">`;
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=s=>{s=Math.round(s);return (s/60|0)+':'+String(s%60).padStart(2,'0')};
+
+// Edit distance, counting a swap of neighbours as one
+function dist(a,b){const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;
+ for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){const k=a[i-1]===b[j-1]?0:1;d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+k);if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}
+ return d[a.length][b.length]}
+// Typed text -> {c, exact} | {ask} | null
+function read(t){const n=norm(t);if(WHICH[n])return{ask:WHICH[n]};if(ALIAS.has(n))return{c:ALIAS.get(n),exact:true};
+ if(n.length<4)return null;let best=9,hit=new Set;
+ for(const k of KEYS){if(k.length<4)continue;const lim=k.length<=7?1:2;const d=dist(n,k);if(d>lim)continue;if(d<best){best=d;hit=new Set([ALIAS.get(k)])}else if(d===best)hit.add(ALIAS.get(k))}
+ if(hit.size===1)return{c:[...hit][0]};
+ if(hit.size>1)return{ask:[...hit].map(c=>NAME[c]).join(' or ')+'? Check the spelling'};return null}
+// A complete name counts at once, unless it could still become another country (Niger, Nigeria)
+const whole=n=>ALIAS.has(n)&&!KEYS.some(k=>k!==n&&k.startsWith(n)&&ALIAS.get(k)!==ALIAS.get(n));
+
+const rec=c=>S.r[c]||(S.r[c]={n:0,f:0,s:0,m:0,t:0,w:{}});
+const known=c=>S.r[c]?.s>0,tricky=c=>{const r=S.r[c];return !!r&&r.m>0&&r.s<3};
+
+/* rounds */
+let R=null,mode='ask',seg=0,firstTry=true,shownAt=0,flagAt=0,go=0;
+const show=v=>{for(const x of['home','play','done','look'])$(x).hidden=x!==v;scrollTo(0,0)};
+function start(kind,list){R={kind,q:list,i:0,n:list.length,ok:0,sec:0,miss:[],times:{}};S.round=R;save();play()}
+function play(){show('play');$('a').value='';note('');next();$('a').focus({preventScroll:true})}
+const used=()=>seg?(performance.now()-seg)/1000:0;
+const pause=()=>{if(seg&&R){const u=used();R.sec+=u;go+=u}seg=0};
+const run=()=>{if(!seg&&mode==='ask'&&!document.hidden&&!$('play').hidden)seg=performance.now()};
+function next(){if(R.i>=R.q.length)return finish();
+ mode='ask';go=0;const c=R.q[R.i];firstTry=R.i<R.n;
+ $('stage').hidden=false;$('stage').className='';$('stage').innerHTML=flag(c,'Flag to name');$('cmp').hidden=true;$('why').textContent='';flagAt=performance.now();label();$('a').placeholder='Type the country';
+ $('count').textContent=firstTry?`${R.i+1} of ${R.n}`:'Second look';if(R.q[R.i+1])new Image().src=url(R.q[R.i+1]);seg=0;run();tick()}
+function note(t,ok){$('msg').textContent=t;$('msg').className=ok?'ok':''}
+function answer(t,auto){
+ if(mode==='shown'){if(performance.now()-shownAt<700)return;$('a').value='';note('');return next()}
+ if(!t.trim())return;
+ const g=read(t),c=R.q[R.i];
+ if(!g)return note('No country by that name. Try the spelling again');
+ if(g.ask)return note(g.ask);
+ pause();$('a').value='';
+ if(g.c===c){if(firstTry){const r=rec(c);r.n++;r.f++;r.s++;r.t=r.t?r.t*.6+go*.4:go;R.ok++;R.times[c]=go}
+  note(NAME[c]+(g.exact?'':' (check the spelling)'),true);R.i++;save();next()}
+ else wrong(c,g.c)}
+function wrong(c,g){pause();if(firstTry){const r=rec(c);r.n++;r.m++;r.s=0;R.miss.push([c,g||''])}
+ if(g){const w=rec(c).w;w[g]=(w[g]||0)+1}
+ R.q.push(c);R.i++;save();mode='shown';shownAt=performance.now();
+ const set=g&&SETS.find(s=>s.c.includes(c)&&s.c.includes(g));
+ $('stage').hidden=true;$('cmp').hidden=false;label();$('a').placeholder='Enter to go on';
+ $('cmp').innerHTML=`<div class="two"${g?'':' style="grid-template-columns:1fr"'}><figure>${flag(c,NAME[c])}<figcaption><small>This one is</small>${esc(NAME[c])}</figcaption></figure>${g?`<figure>${flag(g,NAME[g])}<figcaption><small>You typed</small>${esc(NAME[g])}</figcaption></figure>`:''}</div>`;note('');$('why').textContent=set?part(set,c,g):'';tick()}
+const label=()=>$('send').textContent=mode==='shown'?'Next':$('a').value.trim()?'Enter':'Skip';
+// Only the sentences about these two flags
+const SHORT={us:'The US',ae:'The UAE'};
+function part(set,c,g){const has=(t,x)=>t.includes(SHORT[x]||NAME[x]);return set.t.split(/(?<=\.) /).filter(t=>has(t,c)||has(t,g)||!set.c.some(x=>has(t,x))).join(' ')}
+function tick(){$('tick').textContent=S.clock&&R?fmt(R.sec+used()):''}
+setInterval(tick,500);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();save()}else run()});
+function finish(){const r=R;R=null;S.round=null;seg=0;let pb='';
+ if(r.kind==='all'){const b=S.best;if(!b||r.ok>b.ok||(r.ok===b.ok&&r.sec<b.sec)){S.best={ok:r.ok,sec:r.sec};if(b)pb=' That beats your best full run.'}}
+ save();show('done');last=r;
+ $('dh').textContent=`${r.ok} of ${r.n} right first time`;$('dp').textContent=`${fmt(r.sec)} of answering time, about ${(r.sec/r.q.length).toFixed(1)} seconds a flag.${pb}`;
+ $('retry').hidden=!r.miss.length;$('again').hidden=r.kind==='bad'||r.kind==='retry';
+ const slow=Object.entries(r.times).sort((a,b)=>b[1]-a[1]).slice(0,3).filter(e=>e[1]>5);
+ $('dl').innerHTML=(r.miss.length?'<h2>Missed</h2><div class="mix">'+r.miss.map(([c,g])=>pair(c,g,g?`<b>${esc(NAME[c])}</b>, not ${esc(NAME[g])}`:`<b>${esc(NAME[c])}</b>`)).join('')+'</div>':'')
+ +(slow.length?'<h2>Slowest</h2><div class="mix">'+slow.map(([c,t])=>pair(c,'',`<b>${esc(NAME[c])}</b>, ${t.toFixed(0)} seconds`)).join('')+'</div>':'')}
+let last=null;
+const pair=(c,g,h)=>`<div>${flag(c)}${g?flag(g):'<span></span>'}<span>${h}</span></div>`;
+
+function quick(){const w=c=>tricky(c)?5:!S.r[c]?2:1;return CODES.map(c=>[Math.random()**(1/w(c)),c]).sort((a,b)=>b[0]-a[0]).slice(0,10).map(x=>x[1])}
+function looks(){const out=[];for(const s of shuf(SETS)){for(const c of shuf(s.c).slice(0,4))if(!out.includes(c)&&out.length<12)out.push(c);if(out.length>=12)break}return shuf(out)}
+const bads=()=>shuf(CODES.filter(tricky));
+const begin={quick:()=>start('quick',quick()),look:()=>start('look',looks()),bad:()=>start('bad',bads().slice(0,20)),all:()=>start('all',shuf(CODES))};
+
+function home(){pause();if(R)save();show('home');
+ const o=S.round;$('resume').hidden=!o;if(o)$('resume').innerHTML=`<span>Continue ${{all:'all 197',quick:'your quick 10',look:'look-alikes'}[o.kind]||'your round'}</span><span>${Math.min(o.i,o.n)} of ${o.n} done</span>`;
+ $('m10').className=o?'':'go';
+ const b=CODES.filter(tricky).length;$('mbad').disabled=!b;$('mbad').style.opacity=b?1:.55;$('badtxt').textContent=b?`${b} to work on. A flag leaves after 3 right in a row`:'Empty for now. Flags you miss collect here';
+ if(S.best)$('alltxt').textContent=`Best: ${S.best.ok} of 197 first time, in ${fmt(S.best.sec)}`;else $('alltxt').textContent='Stop any time and pick up where you left off';
+ const k=CODES.filter(known).length;$('score').textContent=k?`${k} of 197 right on your last first try`:'All 197 flags';$('meter').hidden=!k;$('meter').firstChild.style.width=k/1.97+'%';
+ $('wall').innerHTML=CODES.map(c=>`<button data-c="${c}" class="${tricky(c)?'bad':''}" aria-label="${esc(NAME[c])}">${flag(c)}</button>`).join('');
+ const m=CODES.flatMap(c=>Object.entries(S.r[c]?.w||{}).map(([g,n])=>[c,g,n])).sort((a,b)=>b[2]-a[2]).slice(0,8);
+ $('mixes').innerHTML=m.length?'<h2>Your mix-ups</h2><div class="mix">'+m.map(([c,g,n])=>pair(c,g,`<b>${esc(NAME[c])}</b>, answered as ${esc(NAME[g])}${n>1?` ${n} times`:''}`)).join('')+'</div>':'';
+ $('clock').checked=S.clock;$('reset').textContent='Clear my record'}
+
+$('m10').onclick=begin.quick;$('mlook').onclick=begin.look;$('mbad').onclick=begin.bad;$('mall').onclick=begin.all;
+$('resume').onclick=()=>{R=S.round;play()};
+$('clock').onchange=e=>{S.clock=e.target.checked;save()};
+$('reset').onclick=e=>{if(e.target.textContent.startsWith('Clear')){e.target.textContent='Tap again to clear everything'}else{S={r:{},round:null,best:null,clock:S.clock};R=null;save();home()}};
+/* moving a record between addresses */
+const TAG='FLAGS1:',num=(x,max=1e6)=>Number.isFinite(+x)?Math.min(max,Math.max(0,+x)):0;
+const say=t=>$('movemsg').textContent=t;
+// Pasted text is checked field by field; anything that isn't a known flag or a number is dropped
+function parse(t){t=t.replace(/\s+/g,'');if(!t.startsWith(TAG))return null;let d;try{d=JSON.parse(t.slice(TAG.length))}catch{return null}
+ if(!d||typeof d.r!=='object'||!d.r)return null;const ok=c=>typeof c==='string'&&Object.hasOwn(NAME,c),out={r:{},round:null,best:null,clock:!!d.clock};
+ for(const [c,x] of Object.entries(d.r)){if(!ok(c)||!x)continue;const w={};for(const [g,n] of Object.entries(x.w||{}))if(ok(g))w[g]=num(n);out.r[c]={n:num(x.n),f:num(x.f),s:num(x.s),m:num(x.m),t:num(x.t),w}}
+ if(d.best)out.best={ok:num(d.best.ok,197),sec:num(d.best.sec)};
+ const o=d.round;if(o&&['all','quick','look','bad','retry'].includes(o.kind)&&Array.isArray(o.q)&&o.q.length&&o.q.every(ok)&&Array.isArray(o.miss)){const times={};for(const [c,n] of Object.entries(o.times||{}))if(ok(c))times[c]=num(n);
+  out.round={kind:o.kind,q:o.q,i:num(o.i,o.q.length)|0,n:num(o.n,o.q.length)|0,ok:num(o.ok),sec:num(o.sec),miss:o.miss.filter(m=>Array.isArray(m)&&ok(m[0])).map(m=>[m[0],ok(m[1])?m[1]:'']),times}}
+ return out}
+$('move').onclick=()=>{const h=$('mover').hidden=!$('mover').hidden;$('move').setAttribute('aria-expanded',!h);say('');if(!h)$('mover').scrollIntoView({block:'nearest'})};
+$('copyrec').onclick=async()=>{const n=Object.keys(S.r).length;if(!n)return say('There is no record here to copy yet.');const t=TAG+JSON.stringify(S);
+ try{await navigator.clipboard.writeText(t);say(`Copied: ${n} flags. Now open the other page and paste it there.`)}
+ catch{$('paste').value=t;$('paste').focus();$('paste').select();say('Your browser blocked the copy. The record is selected in the box, so copy it from there.')}};
+let sure='';
+$('loadrec').onclick=()=>{const t=$('paste').value,d=parse(t);if(!d)return say(t.trim()?"That isn't a complete record. Copy it again and paste all of it.":'Paste a record in the box first.');
+ if(Object.keys(S.r).length&&sure!==t){sure=t;return say('This page already has a record. Tap Load again to replace it.')}
+ S=d;R=null;sure='';save();$('paste').value='';home();say(`Loaded: ${Object.keys(S.r).length} flags.`)};
+$('wall').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.c,r=S.r[c],s=SETS.find(s=>s.c.includes(c));
+ $('cb').innerHTML=flag(c,NAME[c])+`<h2>${esc(NAME[c])}</h2><p class="soft">${r?.n?`Right first time ${r.f} of ${r.n}`:'Not seen in a round yet'}</p>${s?`<p>${esc(s.t)}</p>`:''}`;$('card').showModal()};
+$('cx').onclick=()=>$('card').close();$('card').onclick=e=>{if(e.target===$('card'))$('card').close()};
+$('form').onsubmit=e=>{e.preventDefault();answer($('a').value);label()};
+// The button skips when the box is empty; the short wait stops a late tap from skipping the flag after
+$('send').onclick=e=>{if(mode==='ask'&&!$('a').value.trim()){e.preventDefault();if(!e.detail&&document.activeElement===$('a'))return; // Enter key, not a tap
+ if(performance.now()-flagAt>800)wrong(R.q[R.i],null)}};
+$('send').onpointerdown=e=>e.preventDefault(); // keeps the phone keyboard open
+// Niger, Guinea, Dominica and UK begin a longer name, so they wait for a short pause in typing.
+// UK counts at once on its own flag, and never by itself on another (it could be Ukraine).
+let hold=0;
+$('a').oninput=()=>{clearTimeout(hold);const t=$('a').value,n=norm(t),c=R&&R.q[R.i];
+ if(mode==='ask'){if(whole(n)||(n==='uk'&&c==='gb'))answer(t,true);
+  else if(ALIAS.has(n)&&n!=='uk')hold=setTimeout(()=>{if(mode==='ask'&&R&&R.q[R.i]===c&&$('a').value===t){answer(t,true);label()}},ALIAS.get(n)===c?700:2000)}
+ label()};
+// On its own site the page can see the keyboard, so the flag takes the height that is left. Inside Claude it can't.
+if(self===top&&self.visualViewport&&matchMedia('(pointer:coarse) and (max-width:600px)').matches){
+ const fit=()=>$('stage').style.setProperty('--h',Math.max(110,Math.min(340,visualViewport.height-96))+'px');
+ visualViewport.addEventListener('resize',fit);fit()}
+$('stage').onclick=e=>{const z=$('stage').classList.toggle('z'),i=$('stage').firstChild,b=i.getBoundingClientRect();
+ if(z){i.style.transformOrigin=`${(e.clientX-b.left)/b.width*100}% ${(e.clientY-b.top)/b.height*100}%`;i.style.transform='scale(2.6)'}else i.style.transform=''};
+$('stage').onpointerdown=e=>e.preventDefault();
+$('quit').onclick=()=>{home();R=null};
+$('again').onclick=()=>begin[last.kind]();$('retry').onclick=()=>start('retry',shuf(last.miss.map(m=>m[0])));$('dhome').onclick=home;$('lhome').onclick=home;
+$('tolook').onclick=()=>{$('sets').innerHTML=SETS.map(s=>`<div class="set"><div class="fl">${s.c.map(c=>`<figure>${flag(c)}<figcaption>${esc(NAME[c])}</figcaption></figure>`).join('')}</div><p>${esc(s.t)}</p></div>`).join('');show('look')};
+addEventListener('claude:export',e=>e.detail.setRows?.('#wall',CODES.map(c=>({Country:NAME[c],'Right first time':S.r[c]?.f||0,Seen:S.r[c]?.n||0}))));
+home();
+}
+</script>
+</body></html>
