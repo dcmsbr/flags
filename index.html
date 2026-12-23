@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#dededb,#1b1b1c);--ink:light-dark(#141414,#f3f3f1);--soft:light-dark(#4b4b49,#b5b5b1);--panel:light-dark(#fff,#2a2a2c);--line:light-dark(#0003,#fff3);--hot:light-dark(#c93400,#ff7440);--onhot:light-dark(#fff,#1b1b1c);--ok:light-dark(#0b6b35,#63d391);--sea:light-dark(#c3d3d9,#22303a);--land:light-dark(#fbfaf5,#59636a);--off:light-dark(#dcdcd4,#3f484e);--coast:light-dark(#77807f,#1b1b1c);--good:light-dark(#128a48,#63d391)}
+:root{color-scheme:light dark;--bg:light-dark(#dededb,#1b1b1c);--ink:light-dark(#141414,#f3f3f1);--soft:light-dark(#4b4b49,#b5b5b1);--panel:light-dark(#fff,#2a2a2c);--line:light-dark(#0003,#fff3);--hot:light-dark(#c93400,#ff7440);--onhot:light-dark(#fff,#1b1b1c);--ok:light-dark(#0b6b35,#63d391);--sea:light-dark(#c3d3d9,#22303a);--land:light-dark(#fbfaf5,#59636a);--off:light-dark(#dcdcd4,#3f484e);--coast:light-dark(#77807f,#1b1b1c);--good:light-dark(#128a48,#63d391);--pick:light-dark(#1f5fbf,#8ab8ff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -94,9 +94,10 @@ label.chk{display:inline-flex;gap:10px;align-items:center;min-height:44px;cursor
 .mapbox{position:relative;width:100%;height:var(--mh);background:var(--sea);border-radius:8px;overflow:hidden}
 .mapbox svg{display:block;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 .mapbox path{fill:var(--land);stroke:var(--coast);stroke-width:.7;vector-effect:non-scaling-stroke}
-.mapbox path.no{fill:var(--off)}.mapbox path.hi{fill:var(--hot)}.mapbox path.good{fill:var(--good)}.mapbox path.guess{fill:var(--hot)}
+.mapbox path.no{fill:var(--off)}.mapbox path.hi{fill:var(--hot)}.mapbox path.good{fill:var(--good)}.mapbox path.guess{fill:var(--hot)}.mapbox path.pick{fill:var(--pick)}
 .mapbox circle{fill:none;stroke:var(--ink);stroke-width:1.5;vector-effect:non-scaling-stroke;pointer-events:none}
 .mapbox circle.hi,.mapbox circle.guess{stroke:var(--hot);stroke-width:4}.mapbox circle.good{stroke:var(--good);stroke-width:4}
+.mapbox circle.pick{stroke:var(--pick);stroke-width:4}
 .mapbox circle.cap{fill:var(--ink);stroke:var(--bg);stroke-width:2}
 .zoom{position:absolute;right:8px;bottom:8px;display:grid;gap:6px}.zoom button{width:44px;min-height:44px;padding:0;font-size:24px;line-height:1}
 #where{position:absolute;left:10px;top:8px;font-weight:600;font-size:14px;color:var(--ink);pointer-events:none}
@@ -470,7 +471,7 @@ const MAP=(()=>{if(!PLACES)return null;
  let last=null;
  return{el,small,show(to,o){to.append(el);for(const c in marks)P[c].removeAttribute('class');marks=o.marks||{};for(const c in marks){P[c].setAttribute('class',marks[c]);P[c].parentNode.insertBefore(P[c],g)}
    rings=!!o.rings;dots=o.dots||[];tap=o.tap||null;el.querySelector('#where').textContent=o.where||'';last=o.view;fit(o.view==='world'?[-17500,-11200,17900,7200]:o.view);},
-  mark(c,x){marks={[c]:x};P[c].setAttribute('class',x);draw()},around,both,refit(){if(last&&el.isConnected)fit(last==='world'?[-17500,-11200,17900,7200]:last)}}})();
+  mark(c,x){for(const o in marks)P[o].removeAttribute('class');marks={[c]:x};P[c].setAttribute('class',x);draw()},around,both,refit(){if(last&&el.isConnected)fit(last==='world'?[-17500,-11200,17900,7200]:last)}}})();
 
 // Where a country is, in words
 function place(c){const l=LAND[c],b=l.nb.map(x=>NAME[x]),nb=b.length>7?[...b.slice(0,6),`${b.length-6} more`]:b;
@@ -478,7 +479,7 @@ function place(c){const l=LAND[c],b=l.nb.map(x=>NAME[x]),nb=b.length>7?[...b.sli
  return `${NAME[c]} ${l.ld?'is landlocked and borders':'borders'} ${list(nb)}.`}
 
 /* rounds */
-let R=null,state='ask',seg=0,firstTry=true,shownAt=0,flagAt=0,go=0,hold=0;
+let R=null,state='ask',seg=0,firstTry=true,sel='',shownAt=0,flagAt=0,go=0,hold=0;
 const show=v=>{for(const x of['home','play','study','done','look'])$(x).hidden=x!==v;scrollTo(0,0)};
 function start(m,kind,q,n=q.length){R={mode:m,kind,q,i:0,n,ok:0,sec:0,miss:[],times:{},region:region(m)};if(m==='pro'){R.step=0;R.bad=false;R.parts=[0,0,0]}box(m).round=R;save();play()}
 const step=()=>R.mode==='pro'?['flag','cap','find'][R.step]:R.mode;
@@ -488,10 +489,10 @@ function play(){show('play');$('a').value='';note('');next();if(typed())$('a').f
 const used=()=>seg?(performance.now()-seg)/1000:0;
 const pause=()=>{if(seg&&R){const u=used();R.sec+=u;go+=u}seg=0};
 const run=()=>{if(!seg&&R&&state==='ask'&&!document.hidden&&!$('play').hidden)seg=performance.now()};
-const label=()=>$('send').textContent=state==='shown'?'Next':typed()&&$('a').value.trim()?'Enter':'Skip';
+const label=()=>$('send').textContent=state==='shown'?'Next':sel?'Confirm':typed()&&$('a').value.trim()?'Enter':'Skip';
 const HINT={flag:'Type the country',cap:'Type the capital',rev:'Type the country',name:'Type the country'};
 function next(){if(R.i>=R.q.length)return finish();clearTimeout(hold);
- state='ask';go=0;const c=R.q[R.i],s=step();firstTry=R.i<R.n;
+ state='ask';go=0;sel='';const c=R.q[R.i],s=step();firstTry=R.i<R.n;
  const had=!$('a').hidden;$('a').hidden=s==='find';$('target').hidden=s!=='find';$('a').placeholder=HINT[s]||'';
  const st=$('stage');st.hidden=false;st.className='';$('cmp').hidden=true;$('why').textContent='';flagAt=performance.now();label();
  if(s==='flag'){st.className='flag';st.innerHTML=flag(c,'Flag to name')}
@@ -536,8 +537,10 @@ function answer(t){
  if(g.ask)return note(g.ask);
  $('a').value='';
  if(g.c===c)right(c,g.exact);else wrong(c,g.c,g.city)}
+// Find it: a tap only selects, and can be changed. The Confirm button is what counts
 function tapped(g){if(state!=='ask')return;if(g==='zoom')return note('Zoomed in. Tap again');if(g==='land')return note("That one isn't in the 197");if(!g)return;
- note('');const c=R.q[R.i];g===c?right(c,true):wrong(c,g)}
+ sel=g;MAP.mark(g,'pick');note('Confirm, or tap another');label();$('send').focus({preventScroll:true})}
+function confirmPick(){const g=sel,c=R.q[R.i];sel='';note('');g===c?right(c,true):wrong(c,g);if(R)label()}
 // Only the sentences about these two flags
 const SHORT={us:'The US',ae:'The UAE'};
 function part(set,c,g){const has=(t,x)=>t.includes(SHORT[x]||NAME[x]);return set.t.split(/(?<=\.) /).filter(t=>has(t,c)||has(t,g)||!set.c.some(x=>has(t,x))).join(' ')}
@@ -639,7 +642,8 @@ $('wall').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=b.
 $('cx').onclick=()=>$('card').close();$('card').onclick=e=>{if(e.target===$('card'))$('card').close()};
 $('form').onsubmit=e=>{e.preventDefault();answer($('a').value);if(R)label()};
 // The button skips when the box is empty; the short wait stops a late tap from skipping the one after
-$('send').onclick=e=>{if(state==='ask'&&(!typed()||!$('a').value.trim())){e.preventDefault();if(!e.detail&&document.activeElement===$('a'))return; // Enter key, not a tap
+$('send').onclick=e=>{if(state==='ask'&&sel){e.preventDefault();return confirmPick()}
+ if(state==='ask'&&(!typed()||!$('a').value.trim())){e.preventDefault();if(!e.detail&&document.activeElement===$('a'))return; // Enter key, not a tap
  if(performance.now()-flagAt>800)wrong(R.q[R.i],null)}};
 $('send').onpointerdown=e=>e.preventDefault(); // keeps the phone keyboard open
 // Names that begin a longer one (Niger, Guinea, Dominica) wait for a short pause in typing.
